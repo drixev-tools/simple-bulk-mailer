@@ -2,17 +2,25 @@ import { MailConfig } from "@/schemas/mail-config.schema";
 import { MailPayload } from "@/schemas/mail-payload.schema";
 import nodemailer from "nodemailer";
 
+const isLoopbackHost = (host: string) =>
+  /^(localhost|127(\.\d{1,3}){3}|::1)$/i.test(host.trim());
+
 export function createTransport(config: MailConfig) {
+  // Proton Bridge runs on this machine with a self-signed certificate.
+  // Any other server must use TLS with a valid certificate.
+  const isLocal = isLoopbackHost(config.host);
+
   return nodemailer.createTransport({
     host: config.host,
     port: config.port,
     secure: config.secure,
+    requireTLS: !config.secure && !isLocal,
     auth: {
       user: config.user,
       pass: config.password,
     },
     tls: {
-      rejectUnauthorized: false,
+      rejectUnauthorized: !isLocal,
     },
   });
 }

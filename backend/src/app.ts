@@ -5,12 +5,14 @@ import { bulkRoute } from "./routes/bulk.route";
 import { sendRoute } from "./routes/send.route";
 import { settingsRoute } from "./routes/settings.route";
 
+const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
+
 export const buildApp = () => {
   const server = fastify({
     logger: true,
   });
 
-  const corsOrigin = process.env.CORS_ORIGIN || "*";
+  const corsOrigin = process.env.CORS_ORIGIN;
 
   server.register(cors, {
     origin: (origin, cb) => {
@@ -19,14 +21,17 @@ export const buildApp = () => {
         return;
       }
 
-      const allowedOrigins = corsOrigin.split(",").map((o) => o.trim());
-
       if (!origin) {
         cb(null, true);
         return;
       }
 
-      if (allowedOrigins.includes(origin)) {
+      // Without CORS_ORIGIN, only pages served from this machine are allowed.
+      const isAllowed = corsOrigin
+        ? corsOrigin.split(",").some((o) => o.trim() === origin)
+        : LOCAL_ORIGIN.test(origin);
+
+      if (isAllowed) {
         cb(null, true);
       } else {
         cb(new Error("Not allowed by CORS"), false);

@@ -34,6 +34,10 @@ Backend runs on `http://localhost:3000` by default; the Vite dev server proxies 
 
 SMTP settings are stored in `backend/config.json` and can also be edited through the **Settings** page in the UI. The connection can be verified directly from the settings panel before sending.
 
+Remote SMTP servers must support TLS and have a valid certificate. Self-signed certificates are accepted only on this machine (`localhost`, `127.0.0.1`), which is what Proton Bridge needs.
+
+By default the backend accepts browser requests only from pages served on `localhost`. Set the `CORS_ORIGIN` environment variable to a comma-separated list of origins to allow others. The API has no authentication, so do not expose it to the internet.
+
 ## License
 
 [ISC](LICENSE)

@@ -33,3 +33,7 @@ Backend runs on `http://localhost:3000` by default; the Vite dev server proxies 
 ## Configuration
 
 SMTP settings are stored in `backend/config.json` and can also be edited through the **Settings** page in the UI. The connection can be verified directly from the settings panel before sending.
+
+## License
+
+[ISC](LICENSE)
